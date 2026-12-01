@@ -1,4 +1,4 @@
-//! Existing Aegis AST semantics on real frames, without implicit repair of
+//! Strategy AST semantics on real frames, without implicit repair of
 //! explicit checksum/data-offset tampering or silently truncated expansion.
 use crate::{
     actions::{payload, tamper},
