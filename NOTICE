@@ -1,0 +1,24 @@
+frivane-geneva
+==============
+
+This standalone Rust implementation is derived from the AEGIS Geneva crate.
+Original project attribution is retained:
+Copyright (c) AEGIS contributors
+The Rust implementation is offered under MIT OR Apache-2.0.
+
+Geneva was created by Kevin Bock, George Hughey, Xiao Qiang and Dave Levin.
+This Rust rewrite draws on Geneva's strategy language, packet actions and
+evolutionary approach: https://github.com/Kkevsterrr/geneva
+Geneva is licensed under BSD-3-Clause.
+
+Paper: Geneva: Evolving Censorship Evasion Strategies, ACM CCS 2019.
+https://kevinbock.phd/publication/2019-geneva/
+
+The complete, unmodified upstream license is in licenses/geneva/LICENSE.
+It was downloaded from the original repository at immutable revision
+61a4a5104641ddbba6dd0526013e85a5be875203; provenance and SHA-256 are in
+licenses/INDEX.json. This is a license snapshot and proposed comparison
+baseline, not evidence of the historical port's revision or behavioral parity.
+
+Third-party conditions and original notices remain applicable. See
+THIRD-PARTY-NOTICES.md and licenses/ for dependencies' original notices.
