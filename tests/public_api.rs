@@ -72,8 +72,12 @@ fn seeded_training_is_reproducible_and_preserves_the_identity_baseline() {
     assert_eq!(a.best.score, b.best.score);
     assert_eq!(a.history, b.history);
     assert_eq!(a.generations_run, params.generations);
-    let baseline =
-        frivane_geneva::evolve::fitness::score(&Strategy::identity(), &censor, &scenario, &mut rng());
+    let baseline = frivane_geneva::evolve::fitness::score(
+        &Strategy::identity(),
+        &censor,
+        &scenario,
+        &mut rng(),
+    );
     assert!(a.best.score.value >= baseline.value);
 }
 
