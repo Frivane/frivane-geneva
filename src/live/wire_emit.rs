@@ -19,6 +19,7 @@ fn emit<R: Rng + ?Sized>(
             out.push(frame);
         }
         Action::Drop => {}
+        Action::TlsRecordSplit { .. } => return Err(WireError::Unrepresentable),
         Action::Duplicate { left, right } => {
             emit(left, image.clone(), rng, out, bytes, depth + 1)?;
             emit(right, image, rng, out, bytes, depth + 1)?;

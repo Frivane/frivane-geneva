@@ -1,16 +1,18 @@
 //! The action tree: what a rule does to a matched packet.
 //!
-//! Geneva's four primitives, each of which may pass its output to children:
+//! Geneva primitives, each of which may pass its output to children:
 //!
 //! - `duplicate(left, right)` — copy the packet; each copy runs down one branch
 //! - `fragment{proto:offset:order}(left, right)` — split into two packets
 //! - `tamper{proto:field:mode[:value]}(child)` — rewrite one field
 //! - `drop` — discard the packet
+//! - `tls_record_split{offset:...}(child)` — лабораторные TLS-записи
 //!
 //! A tree is a value: it has no side effects and no I/O, so mutation,
 //! crossover, and evaluation are all pure functions over it.
 
 use crate::actions::payload::PayloadMode;
+use crate::actions::tls_record_split::SplitPlan;
 use crate::error::{Error, Result};
 use crate::packet::field::{Field, Proto};
 use crate::packet::model::tcp_flags;
@@ -90,6 +92,13 @@ pub enum Action {
         /// Action applied after the rewrite.
         next: Box<Action>,
     },
+    /// Одно преобразование содержимого пакета; не создаёт TCP/IP-пакеты.
+    TlsRecordSplit {
+        /// Validated record boundaries.
+        plan: SplitPlan,
+        /// Action applied after a successful split.
+        next: Box<Action>,
+    },
 }
 
 impl Action {
@@ -100,7 +109,9 @@ impl Action {
             Action::Duplicate { left, right } | Action::Fragment { left, right, .. } => {
                 left.depth().max(right.depth())
             }
-            Action::Tamper { next, .. } | Action::TamperPayload { next, .. } => next.depth(),
+            Action::Tamper { next, .. }
+            | Action::TamperPayload { next, .. }
+            | Action::TlsRecordSplit { next, .. } => next.depth(),
         }
     }
 
@@ -112,7 +123,9 @@ impl Action {
             Action::Duplicate { left, right } | Action::Fragment { left, right, .. } => {
                 left.size() + right.size()
             }
-            Action::Tamper { next, .. } | Action::TamperPayload { next, .. } => next.size(),
+            Action::Tamper { next, .. }
+            | Action::TamperPayload { next, .. }
+            | Action::TlsRecordSplit { next, .. } => next.size(),
         }
     }
 
@@ -134,9 +147,9 @@ impl Action {
                 out.extend(left.subtrees());
                 out.extend(right.subtrees());
             }
-            Action::Tamper { next, .. } | Action::TamperPayload { next, .. } => {
-                out.extend(next.subtrees())
-            }
+            Action::Tamper { next, .. }
+            | Action::TamperPayload { next, .. }
+            | Action::TlsRecordSplit { next, .. } => out.extend(next.subtrees()),
         }
         out
     }
@@ -160,7 +173,9 @@ impl Action {
                 left.replace_inner(target, replacement, counter)
                     || right.replace_inner(target, replacement, counter)
             }
-            Action::Tamper { next, .. } | Action::TamperPayload { next, .. } => {
+            Action::Tamper { next, .. }
+            | Action::TamperPayload { next, .. }
+            | Action::TlsRecordSplit { next, .. } => {
                 next.replace_inner(target, replacement, counter)
             }
         }
@@ -216,6 +231,9 @@ impl std::fmt::Display for Action {
         match self {
             Action::Pass => Ok(()),
             Action::Drop => write!(f, "drop"),
+            Action::TlsRecordSplit { plan, next } => {
+                write!(f, "tls_record_split{{{plan}}}({next})")
+            }
             Action::Duplicate { left, right } => write!(f, "duplicate({left},{right})"),
             Action::Fragment {
                 proto,

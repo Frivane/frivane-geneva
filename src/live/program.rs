@@ -6,6 +6,9 @@ use rand::Rng;
 #[derive(Debug, thiserror::Error)]
 /// Failure to admit bounded wire strategy text.
 pub enum ProgramError {
+    /// The frame bridge cannot translate TCP sequence numbers for resized streams.
+    #[error("TLS record split requires a stream owner")]
+    TlsRecordSplit,
     #[error("live strategy syntax is unsupported or malformed")]
     /// Malformed or unsupported strategy syntax.
     Syntax,
@@ -128,6 +131,13 @@ impl Program {
         }
         let strategy = Strategy::parse(&format!("{out_text} \\/ {in_text}"))
             .map_err(|_| ProgramError::Syntax)?;
+        for rule in strategy.outbound.iter().chain(&strategy.inbound) {
+            if rule.action.subtrees().iter().any(|action| {
+                matches!(action, crate::syntax::action::Action::TlsRecordSplit { .. })
+            }) {
+                return Err(ProgramError::TlsRecordSplit);
+            }
+        }
         let out_bombs = out_gas.iter().map(|g| g.is_some_and(|n| n < 0)).collect();
         let in_bombs = in_gas.iter().map(|g| g.is_some_and(|n| n < 0)).collect();
         Ok(Self {
