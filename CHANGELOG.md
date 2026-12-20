@@ -1,6 +1,15 @@
 # Changelog
 
-## 0.1.0 — Unreleased
+## 0.2.0 — Unreleased
+
+- Added bounded TLS record splitting for synthetic offline inputs and tests
+  for truncation, invalid offsets, nesting and lossless reassembly.
+- Moved atomic execution of matching rules into its own module.
+- **Breaking change.** Exhaustive matches on `Action` and `ProgramError`
+  must handle the new `TlsRecordSplit` variants. Existing strategy syntax
+  and bridge limits are unchanged.
+
+## 0.1.0
 
 - Prepare a standalone package of the existing Rust strategy DSL, model
   engine, censor models, genetic trainer and bounded wire executor.

@@ -22,3 +22,6 @@ baseline, not evidence of the historical port's revision or behavioral parity.
 
 Third-party conditions and original notices remain applicable. See
 THIRD-PARTY-NOTICES.md and licenses/ for dependencies' original notices.
+
+Version 0.2.0 adds a standalone offline TLS record model. This extension
+is separate from the original Geneva implementation.

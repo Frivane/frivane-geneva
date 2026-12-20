@@ -15,7 +15,7 @@ It includes no traffic captures, deployed-network strategies or field measuremen
 
 ```toml
 [dependencies]
-frivane-geneva = "0.1"
+frivane-geneva = "0.2"
 rand = "0.8"
 ```
 
@@ -58,6 +58,17 @@ semantics. Use `Program::parse` to admit a strategy intended for wire images.
 Caller-built action trees and training parameters are trusted configuration;
 they are not an untrusted-input boundary. See [UPSTREAM.md](UPSTREAM.md) for
 the proposed upstream revision and known differences.
+
+## Offline TLS record model
+
+`actions::tls_record_split::SplitPlan` accepts strictly increasing byte offsets
+inside one complete plaintext ClientHello record. It checks record and handshake
+framing only. It preserves the handshake bytes and any suffix. The input limit
+is 65536 bytes and the first record can become at most 16 records.
+The offline DSL action `tls_record_split` produces no packet on invalid input.
+The byte API returns a typed error. Neither API reassembles TCP streams.
+The frame bridge rejects the action even inside another action because it
+cannot adjust stream sequence numbers and acknowledgments.
 
 ## Safety and the optional bridge
 
