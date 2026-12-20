@@ -24,4 +24,4 @@ The filter names the enclosing module; feature and OS gates can exclude its test
 
 For dependency features and launch procedures, see [frivane-geneva](../../README.md).
 
-[Repository overview](../../../README.md) · [Parent directory](../README.md)
+[Parent directory](../README.md)

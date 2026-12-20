@@ -15,7 +15,7 @@ lib.rs exposes packet, syntax, actions, engine, censor and evolve. live/ has pur
 
 | Directory | Responsibility |
 | --- | --- |
-| [actions/](actions/README.md) | Pure duplicate, fragment, header tamper and payload tamper primitives. |
+| [actions/](actions/README.md) | Packet operations and offline TLS record splitting. |
 | [bin/](bin/README.md) | Opt-in Linux AF_PACKET bridge executable. |
 | [censor/](censor/README.md) | Deterministic inspection and path-distance censor models for offline scoring. |
 | [engine/](engine/README.md) | Pure packets-in/packets-out strategy evaluator with explicit RNG. |
@@ -35,5 +35,3 @@ cargo test --locked -p frivane-geneva --lib
 The filter names the enclosing module; feature and OS gates can exclude its tests. Confirm the expected tests are present on the supported target.
 
 For dependency features and launch procedures, see [frivane-geneva](../README.md).
-
-[Repository overview](../../README.md) · [Parent directory](../README.md)

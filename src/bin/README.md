@@ -22,4 +22,4 @@ This builds the optional bridge only; native execution has separate explicit Lin
 
 For dependency features and launch procedures, see [frivane-geneva](../../README.md).
 
-[Repository overview](../../../README.md) · [Parent directory](../README.md)
+[Parent directory](../README.md)

@@ -1,10 +1,10 @@
 # frivane-geneva/src/actions
 
-Pure duplicate, fragment, header tamper and payload tamper primitives.
+Pure packet operations and offline TLS record splitting.
 
 ## Contract
 
-Every primitive operates on packet models with explicit randomness where required. IP fragmentation differs from TCP segmentation; sequence numbers and headers must reflect the selected layer. Drop is represented by no output in the engine. A decoy that damages real server delivery cannot be scored as success.
+Packet operations take explicit randomness where required. The TLS helper works on bytes from a complete first ClientHello record. The bridge rejects this action. IP fragmentation differs from TCP segmentation; sequence numbers and headers must reflect the selected layer. Drop is represented by no output in the engine. A decoy that damages real server delivery cannot be scored as success.
 
 ## Key files
 
@@ -13,6 +13,7 @@ Every primitive operates on packet models with explicit randomness where require
 - [fragment.rs](fragment.rs)
 - [tamper.rs](tamper.rs)
 - [payload.rs](payload.rs)
+- [tls_record_split.rs](tls_record_split.rs)
 
 ## Development and checks
 
@@ -26,4 +27,4 @@ The filter names the enclosing module; feature and OS gates can exclude its test
 
 For dependency features and launch procedures, see [frivane-geneva](../../README.md).
 
-[Repository overview](../../../README.md) · [Parent directory](../README.md)
+[Parent directory](../README.md)
